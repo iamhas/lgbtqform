@@ -4,116 +4,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Document</title>
+    <title>Crud Operation using Local Storage</title>
     <style>
-        *{
+        * {
             margin: 0px;
         }
+
         body {
-            /* display: flex; */
-            /* margin-top: 200px; */
             height: 100vh;
-            /* justify-content: center; */
-            /* align-items: center; */
             font-family: Arial, sans-serif;
-            background:linear-gradient(to right, #ff0000, #ffe100, rgb(255, 0, 123), rgb(0, 255, 0), orange, blue, purple);
+            background: linear-gradient(to right, #ff0000, #ffe100, rgb(255, 0, 123), rgb(0, 255, 0), orange, blue, purple);
+        }
+
+        .container-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 80vh;
         }
 
         .container {
-            position: fixed;
-            top: 32%;
-            left: 36%;
             background-color: #20203e;
-            /* margin: 0 auto; */
             max-width: 400px;
             padding: 20px 60px;
             border: none;
             border-radius: 20px;
             box-shadow: 0 0 80px rgba(0, 0, 0, 0.746);
         }
-        /* ::-webkit-input-placeholder{
-            color: black; ;
-        } */
-        /* .form-group{
-            margin-right: 100px;
-        } */
+
         label {
             display: inline;
-            /* width: 100px; */
             font-weight: 600;
             color: white;
             margin-right: 20px;
         }
-        
-        input[type="text"] {
+
+        input[type="text"],
+        input[type="email"] {
             padding: 10px;
             margin-bottom: 10px;
             border-radius: 10px;
             border: none;
         }
 
-        button {
+        .submit-button {
+            display: block;
+            margin: 10px auto;
             padding: 8px 10px;
             cursor: pointer;
             border: none;
-            color:#20203e;
+            color: #20203e;
             font-weight: 900;
             background-image: none;
-            background:linear-gradient(to right, #ff0000, #ffe100, rgb(255, 0, 123), rgb(0, 255, 0), orange, blue, purple);
+            background: linear-gradient(to right, #ff0000, #ffe100, rgb(255, 0, 123), rgb(0, 255, 0), orange, blue, purple);
             border-radius: 100px;
             display: flex;
             justify-self: center;
         }
-        h1{
-            text-align: center;
-            margin-top: 120px;
-            /* margin-bottom: 20px; */
+
+        .edit-button,
+        .delete-button {
+            padding: 8px 10px;
+            cursor: pointer;
+            border: none;
             color: #20203e;
+            font-weight: 900;
+            background-image: none;
+            background: linear-gradient(to right, #ff0000, #ffe100, rgb(255, 0, 123), rgb(0, 255, 0), orange, blue, purple);
+            border-radius: 100px;
+        }
+
+        .container-save-data {
+            position: fixed;
+            top: 55px;
+            right: 20px;
+            background-color: #20203e;
+            max-width: 400px;
+            padding: 20px 60px;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.746);
+            color: white;
+        }
+
+        .container-save-data div {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+
+        .container-save-data p {
+            margin: 12px 0;
+        }
+
+        .container-save-data h2 {
+            text-align: center;
+            margin-bottom: 20px;
         }
     </style>
 </head>
 
 <body>
-    <h1>Add your name and email if you are gay</h1>
-    <div class="container">
-        <form id="myform">
-            <div class="form-group">
+    <div class="container-main">
+        <div class="container">
+            <form id="dataForm">
                 <label for="name">Name:</label>
-                <input type="text" id="name" name="name" placeholder="Name"><br><br>
+                <input type="text" id="name" placeholder="Name"><br><br>
                 <label for="username">Email:</label>
-                <input type="text" id="username" name="username" placeholder="Username"><br><br>
-            </div>
-            <button type="submit">Save Data</button>
-        </form>
+                <input type="email" id="email" placeholder="Email"><br><br>
+                <button class="submit-button" type="submit">Add Data</button>
+            </form>
+        </div>
+    </div>
+    <div class="container-info">
+        <div class="container-save-data" id="dataList">
+            <h2>Save Data</h2>
+        </div>
     </div>
     <script>
-        const myForm = document.getElementById('myform');
-        const nameInput = document.getElementById('name');
-        const usernameInput = document.getElementById('username');
-        // Load saved data from localStorage on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedName = localStorage.getItem('name');
-            const savedUsername = localStorage.getItem('username');
-            if (savedName) {
-                nameInput.value = savedName;
-            }
-            if (savedUsername) {
-                usernameInput.value = savedUsername;
-            }
-        });
-        // Save data to localStorage on form submission
-        myForm.addEventListener('submit', (e) => {
-            e.preventDefault(); // Prevent form submission
-            const name = nameInput.value;
-            const username = usernameInput.value;
-            localStorage.setItem('name', name);
-            localStorage.setItem('username', username);
-            alert('Data saved successfully!');
-        });
+        dataForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
 
+            if (!name || !email) {
+                alert("Please fill in both fields.");
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            addData({ name, email });
+            dataForm.reset();
+        });
+        function addData(newData) {
+            const data = getDataFromLocalStorage();
+            data.push(newData);
+            saveDataToLocalStorage(data);
+            saveData();
+
+        }
+        function getDataFromLocalStorage() {
+            const storedData = localStorage.getItem('formData');
+            return storedData ? JSON.parse(storedData) : [];
+        }
+
+        function saveDataToLocalStorage(data) {
+            localStorage.setItem('formData', JSON.stringify(data));
+        }
+
+        function saveData() {
+            dataList.innerHTML = '<h2>Save Data</h2>'; // Keep title
+            const data = getDataFromLocalStorage();
+
+            if (data.length === 0) {
+                dataList.innerHTML += '<p>No data stored yet.</p>';
+                return;
+            }
+
+            data.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.innerHTML = `
+            <p><strong>Name:</strong> ${item.name}</p>
+            <p><strong>Email:</strong> ${item.email}</p>
+            <button class="edit-button" onclick="editData(${index})">Edit</button>
+            <button class="delete-button" onclick="deleteData(${index})">Delete</button>
+            <hr>
+        `;
+                dataList.appendChild(itemDiv);
+            });
+        }
+
+
+        function editData(index) {
+            const data = getDataFromLocalStorage();
+            const itemToEdit = data[index];
+            document.getElementById('name').value = itemToEdit.name;
+            document.getElementById('email').value = itemToEdit.email;
+            data.splice(index, 1);
+            saveDataToLocalStorage(data);
+            saveData();
+        }
+
+        function deleteData(index) {
+            const data = getDataFromLocalStorage();
+            data.splice(index, 1);
+            saveDataToLocalStorage(data);
+            saveData();
+        }
+
+        function loadData() {
+            saveData();
+        }
     </script>
-
 </body>
 
 </html>
